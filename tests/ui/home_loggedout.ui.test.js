@@ -67,7 +67,7 @@ test('406-3. 로그인 후 구성 불변: 일반 사용자 6개, 권한 사용�
   assert.deepEqual(await cycle(page), ALL9);
   await page.close();
   page = await openHome({ role: 'admin' });
-  assert.deepEqual(await cycle(page), ['언어 사전', '문장 학습', ...BASE6.slice(1), 'Speak Loop']);
+  assert.deepEqual(await cycle(page), ['언어 사전', '문장 학습', ...BASE6.slice(1), 'Speak Loop', '투자 브리핑']);   // 작업452: 투자 브리핑은 관리자에게만, 맨 끝(Speak Loop 다음)
   await page.close();
 });
 

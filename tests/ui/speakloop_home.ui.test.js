@@ -57,7 +57,7 @@ test('홈 휠: perm_speakloop=true 는 맨 끝에 Speak Loop, 관리자(role=adm
   assert.deepEqual(await cycle(page), [...BASE6, 'Speak Loop']);
   await page.close();
   page = await openHome({ role: 'admin' });   // 관리자는 문장 학습(언어 사전 다음)도 함께 보인다
-  assert.deepEqual(await cycle(page), ['언어 사전', '문장 학습', ...BASE6.slice(1), 'Speak Loop']);
+  assert.deepEqual(await cycle(page), ['언어 사전', '문장 학습', ...BASE6.slice(1), 'Speak Loop', '투자 브리핑']);   // 작업452: 관리자에게만 맨 끝에 투자 브리핑
   await page.close();
 });
 
