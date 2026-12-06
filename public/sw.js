@@ -1,4 +1,4 @@
-const CACHE_NAME = 'metis-v120';
+const CACHE_NAME = 'metis-v121';
 const STATIC_ASSETS = [
   '/',
   '/english_dictionary.html',

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<script src="/js/common/authGate.js?v=120"></script>
+<script src="/js/common/authGate.js?v=121"></script>
 <title>개념 지도 - METIS</title>
 <link rel="icon" type="image/png" href="/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -153,6 +153,13 @@
   /* 작업273-2: 지도 화면 */
   .map-pick { flex: 0 0 auto; max-height: 45%; overflow-y: auto; border-top: 1px solid var(--color-line); padding: 0 16px 8px; }   /* 시트(<dialog>) 안이라 내부 스크롤 허용 */
   .pick-topic { margin: 12px 0 0; }
+  /* 454: [만들기] 체크 목록의 묶음 제목(누르면 묶음 전체 체크·해제)과 [전체 선택]·[전체 해제] 줄 */
+  .start-bulk { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+  .start-bulk .btn.text { padding: 0; min-width: var(--ctl-min-h); }
+  .pick-group { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--ctl-min-h); margin-top: 8px; padding: 0; background: transparent; border: none; border-bottom: 1px solid var(--color-line); text-align: left; cursor: pointer; }
+  .pick-group .pick-topic { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .pick-group .pick-count { flex: none; font-size: 13px; font-weight: 700; color: var(--color-accent-ink); }
+  .pick-group:focus-visible { outline: 2px solid var(--color-text); outline-offset: -2px; }
   .pick-row { display: flex; align-items: center; gap: 10px; min-height: var(--ctl-min-h); cursor: pointer; border-bottom: 1px solid var(--color-line); }
   .pick-row input { width: 22px; height: 22px; flex: none; accent-color: var(--color-accent-ink); }
   .pick-term { font-weight: 700; overflow-wrap: anywhere; }
@@ -301,19 +308,19 @@
 <script src="/js/common/appHeader.js"></script>
 <script>MetisAppHeader.inject();</script>
 <!-- 283-2: ?v= 값은 public/sw.js 의 CACHE_NAME(metis-v47) 숫자와 같게 두고 배포마다 함께 올린다(옛 캐시 JS가 새 HTML과 섞여 내비가 죽는 일을 막는다. tests/concept_map_cache.test.js 가 검사) -->
-<script src="/js/map/mapCore.js?v=120"></script>
-<script src="/js/cmap/mapGeometry.js?v=120"></script>
-<script src="/js/cmap/layoutOptimize.js?v=120"></script>
-<script src="/js/cmap/edgeRoute.js?v=120"></script>
-<script src="/js/cmap/pairPicker.js?v=120"></script>
-<script src="/js/cmap/markState.js?v=120"></script>
-<script src="/js/cmap/mapPdf.js?v=120"></script>
-<script src="/js/cmap/mapView.js?v=120"></script>
-<script src="/js/cmap/mapStart.js?v=120"></script>
-<script src="/js/cmap/narrateView.js?v=120"></script>
-<script src="/js/cmap/reviewView.js?v=120"></script>
-<script src="/js/cmap/micRecorder.js?v=120"></script>
-<script src="/js/cmap/answerView.js?v=120"></script>
+<script src="/js/map/mapCore.js?v=121"></script>
+<script src="/js/cmap/mapGeometry.js?v=121"></script>
+<script src="/js/cmap/layoutOptimize.js?v=121"></script>
+<script src="/js/cmap/edgeRoute.js?v=121"></script>
+<script src="/js/cmap/pairPicker.js?v=121"></script>
+<script src="/js/cmap/markState.js?v=121"></script>
+<script src="/js/cmap/mapPdf.js?v=121"></script>
+<script src="/js/cmap/mapView.js?v=121"></script>
+<script src="/js/cmap/mapStart.js?v=121"></script>
+<script src="/js/cmap/narrateView.js?v=121"></script>
+<script src="/js/cmap/reviewView.js?v=121"></script>
+<script src="/js/cmap/micRecorder.js?v=121"></script>
+<script src="/js/cmap/answerView.js?v=121"></script>
 
 <div id="loading" role="status"><p>불러오는 중…</p></div>
 
