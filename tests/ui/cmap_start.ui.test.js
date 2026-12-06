@@ -327,3 +327,65 @@ test('454 이미 올라간 개념이 있을 때 [전체 선택] 후 열기 → �
   assert.equal(await page.exists('#start-note'), false, '새 노드 1개면 안내 없음');
   noErrors(page);
 });
+
+test('454 여러 개 내릴 때 확인 창은 한 번: 연결 합계 문구, 취소하면 올리는 것·내리는 것 모두 그대로, 확인하면 한 번에 정리, 연결 0이면 창 없음, 1개만 내리면 기존 문구', { skip: SKIP, timeout: 90000 }, async t => {
+  const { srv, page } = await open(t);
+  const { top, byGroup } = await seedTree(page, { 물리: 5, 화학: 2 });
+  const [a, b, c, d, e] = byGroup['물리'], [f] = byGroup['화학'];
+  const map = (await seed(page, 'GET', `/api/cmap/topics/${top.id}/map`)).map;
+  for (const id of [a, b, c, d, e]) await seed(page, 'POST', `/api/cmap/maps/${map.id}/nodes`, { concept_id: id });
+  await seed(page, 'POST', `/api/cmap/maps/${map.id}/edges`, { from_concept_id: a, to_concept_id: b, label: '만든다' });
+  await seed(page, 'POST', `/api/cmap/maps/${map.id}/edges`, { from_concept_id: c, to_concept_id: d, label: '일으킨다' });
+  await seed(page, 'POST', `/api/cmap/maps/${map.id}/save`);
+  await page.eval('refresh()'); await page.eval(`Nav.enterTopic(${top.id}).then(() => 0)`);
+  await toMapTab(page);
+  await page.eval("window.__dlg = 0; const o = window.openConfirm; window.openConfirm = function () { window.__dlg++; return o.apply(this, arguments); }");
+  const dlgCount = () => page.eval('window.__dlg');
+  // 5개 중 a·b·c·d 를 내리고 e 만 남김, 새 개념 f 는 올림 → 연결 2개(a-b, c-d), 내릴 노드 4개
+  await page.click('#start-none');
+  await page.click('#start-pick-' + e); await page.click('#start-pick-' + f);
+  await page.click('#map-open');
+  await page.waitFor("document.getElementById('confirm-dlg').open", 4000, '확인 창');
+  assert.match(await page.text('#confirm-text'), /^개념 4개를 지도에서 빼면 연결 2개도 함께 지워집니다\./);
+  assert.equal(await dlgCount(), 1, '확인 창 호출 1번');
+  await page.click('#confirm-cancel');
+  await page.waitFor("!document.getElementById('confirm-dlg').open", 3000);
+  await sleep(400);
+  assert.equal(srv.db.nodes.length, 5, '취소: 올리려던 f 도 올라가지 않고 내리려던 노드도 그대로');
+  assert.ok(!srv.db.nodes.some(n => n.concept_id === f));
+  assert.equal(srv.db.edges.length, 2);
+  assert.equal(await page.eval("document.getElementById('map-sheet').open"), false);
+  assert.equal(await dlgCount(), 1);
+  // 확인: 창 1번으로 전부 정리(노드 e·f, 연결 0)
+  await page.click('#start-none');
+  await page.click('#start-pick-' + e); await page.click('#start-pick-' + f);
+  await page.click('#map-open');
+  await page.waitFor("document.getElementById('confirm-dlg').open", 4000);
+  await page.click('#confirm-ok');
+  await page.waitFor("document.getElementById('map-sheet').open", 6000, '시트');
+  assert.deepEqual(srv.db.nodes.map(n => n.concept_id).sort((x, y) => x - y), [e, f].sort((x, y) => x - y));
+  assert.equal(srv.db.edges.length, 0);
+  assert.equal(await dlgCount(), 2, '확인까지 합쳐도 창은 이번에 1번만 더 뜸');
+  await page.click('#map-sheet-close'); await page.waitFor("!document.getElementById('map-sheet').open", 4000);
+  // 연결 0 이면 여러 개를 내려도 창 없음: e·f 를 내리고 g(화학2) 올림 → 내릴 2개, 연결 0
+  const g = byGroup['화학'][1];
+  await page.click('#start-none');
+  await page.click('#start-pick-' + g); await page.click('#start-pick-' + a);
+  await page.click('#map-open');
+  await page.waitFor("document.getElementById('map-sheet').open", 6000);
+  assert.equal(await dlgCount(), 2, '연결 0 → 확인 창 없음');
+  assert.deepEqual(srv.db.nodes.map(n => n.concept_id).sort((x, y) => x - y), [a, g].sort((x, y) => x - y));
+  await page.click('#map-sheet-close'); await page.waitFor("!document.getElementById('map-sheet').open", 4000);
+  // 1개만 내리면 기존 문구(‘이름’ 개념을 … 이어진 연결 n개)
+  await seed(page, 'POST', `/api/cmap/maps/${map.id}/edges`, { from_concept_id: a, to_concept_id: g, label: '만든다' });
+  await page.eval(`Nav.enterTopic(${top.id}).then(() => 0)`);
+  await toMapTab(page);
+  await page.eval("document.getElementById('start-pick-" + a + "').click()");
+  await page.click('#start-pick-' + e);                                   // 주 버튼은 선택이 2개 이상이어야 활성이라 새 개념 하나를 더 올린다(내리는 것은 a 하나)
+  await page.click('#map-open');
+  await page.waitFor("document.getElementById('confirm-dlg').open", 4000);
+  assert.match(await page.text('#confirm-text'), /^‘.+’ 개념을 지도에서 빼면 이 개념과 이어진 연결 1개도 함께 지워집니다\./);
+  assert.equal(await dlgCount(), 3);
+  await page.click('#confirm-cancel');
+  noErrors(page);
+});

@@ -371,8 +371,16 @@
   }
   // 283-2: 개념 하나를 지도에 올리거나(want=true) 내린다. 시트 안 [개념 선택]과 [만들기] 첫 화면의 [이 개념으로 지도 만들기]가 같은 이 함수를 쓴다.
   // 내릴 때 연결이 있으면 확인 창이 뜨고, 창이 닫히면(빼기·취소) 이 함수도 끝난다.
-  async function pickNode(cid, want) {
+  // 454: opts.confirmed = 호출자(applySelection)가 "연결도 함께 지워진다"는 확인을 이미 받았다 → 내릴 때 확인 창 없이 바로 ?confirm=1 로 지운다. 기본값(없음)은 예전 동작과 같다.
+  async function pickNode(cid, want, opts) {
     mapMsg('');
+    if (!want && opts && opts.confirmed) {
+      const r = await api('DELETE', '/api/cmap/maps/' + M.map.id + '/nodes/' + cid + '?confirm=1');
+      if (!okStatus(r)) { mapMsg(errText(r)); return; }
+      setStatus(r.body.status, true);
+      applyRemoval(cid);
+      return;
+    }
     if (want) {
       const r = await api('POST', '/api/cmap/maps/' + M.map.id + '/nodes', { concept_id: cid });
       if (!okStatus(r)) { mapMsg(errText(r)); return; }
@@ -404,16 +412,37 @@
     mapMsg(errText(probe));
   }
   // 283-2: 선택한 개념 집합(ids)에 맞게 지도의 노드를 맞춘다(없는 것은 올리고, 선택에서 빠진 것은 내림). 하나라도 실패하거나 확인 창에서 취소하면 false
+  // 454: 내릴 노드가 2개 이상이고 화면의 M.edges 로 센 연결이 1개 이상이면, 아무것도 바꾸기 전에 확인 창을 한 번만 띄운다(취소하면 올리는 것·내리는 것 모두 하지 않는다).
+  //   확인을 받으면 내릴 노드는 ?confirm=1 로 지운다. M.edges 가 서버와 어긋나도 서버가 데이터를 지킨다(연결이 더 있으면 노드별 409 → 기존 확인 창으로 돌아간다).
+  //   내릴 노드가 1개 이하이거나 연결이 0이면 예전 경로 그대로다.
   async function applySelection(ids) {
     const want = new Set(ids);
+    const drop = [...M.nodes.keys()].filter(id => !want.has(id));
+    let confirmed = false;
+    if (drop.length >= 2) {
+      const dset = new Set(drop);
+      const n = M.edges.filter(e => dset.has(e.from_concept_id) || dset.has(e.to_concept_id)).length;
+      if (n > 0) {
+        let ok = false;
+        openConfirm({
+          heading: '지도에서 빼기',
+          text: '개념 ' + drop.length + '개를 지도에서 빼면 연결 ' + n + '개도 함께 지워집니다.\n개념 자체는 삭제되지 않아요.',
+          okText: '빼기',
+          action: async () => { ok = true; return {}; },
+        });
+        await new Promise(res => $('confirm-dlg').addEventListener('close', res, { once: true }));
+        if (!ok) return false;
+        confirmed = true;
+      }
+    }
     for (const id of ids) {
       if (M.nodes.has(id)) continue;
       await pickNode(id, true);
       if (!M.nodes.has(id)) return false;
     }
-    for (const id of [...M.nodes.keys()]) {
-      if (want.has(id)) continue;
-      await pickNode(id, false);
+    for (const id of drop) {
+      if (!M.nodes.has(id)) continue;
+      await pickNode(id, false, confirmed ? { confirmed: true } : undefined);
       if (M.nodes.has(id)) return false;
     }
     return true;
