@@ -1,7 +1,7 @@
 # METIS-3 도면 묶음 (_bundle.md)
 
 이 파일은 `npm run blueprint:gen` 이 만든다(직접 고치지 않는다). 용도: 이 한 파일을 웹 Claude 에 첨부해 프로젝트 문서로 복사한다.
-순서: README → LEGEND → db → api → screens(파일 이름 순). 기준 커밋(화면 파일의 last_checked): 23d581c, 49287a8, 6ca38d2, 8753b0a, 9319dc0
+순서: README → LEGEND → db → api → screens(파일 이름 순). 기준 커밋(화면 파일의 last_checked): 23d581c, 49287a8, 6ca38d2, 7129663, 8753b0a, 9319dc0
 화면 파일 12개.
 
 =====================================================================
@@ -35,10 +35,10 @@
 | 음성 학습 | public/voice_study.html | 음성 노트(녹음 변환·요약·퀴즈·대화·연결 지도·이미지)와 요약 읽어주기 | 작성 |
 | 개념 지도 | public/concept_map.html | 개념 지도·복습·서술 답변(/api/cmap…) | 작성 |
 | Speak Loop | public/speakloop.html | 영어 말하기 연습(저장 음성, 이디엄 포함; /api/speakloop…) | 작성 |
-| 문학 나침반 | public/literature_compass.html | 정적 콘텐츠(literature_db.json) 읽기 | 작성 |
-| 한입 독서 | public/digest_reading.html | 정적 콘텐츠(digest_db.json) 읽기 | 작성 |
-| 과학 | public/science_reading.html | 정적 콘텐츠(science_db.json) 읽기 | 작성 |
-| 작가 노트 | public/artist_notes.html | 정적 콘텐츠(artist_notes_db.json) 읽기 | 작성 |
+| 문학 나침반 | public/literature_compass.html | 콘텐츠(literature_db, API 경유) 읽기 | 작성 |
+| 한입 독서 | public/digest_reading.html | 콘텐츠(digest_db, API 경유) 읽기 | 작성 |
+| 과학 | public/science_reading.html | 콘텐츠(science_db, API 경유) 읽기 | 작성 |
+| 작가 노트 | public/artist_notes.html | 콘텐츠(artist_notes_db, API 경유) 읽기 | 작성 |
 | 관리자 | public/admin.html | 사용자·권한·사용량, Speak Loop 음성, 단어 뜻 변환, 발음 캐시 지우기 | 작성 |
 - 단어장·팟캐스트·IT 용어는 별도 파일이 아니라 사전 화면(english_dictionary.html) 안의 기능이다. 대결은 스펠링 런 안의 기능, 이디엄은 Speak Loop 안의 기능이다.
 - 이 표의 "도면" 열은 손으로 관리한다. 정확한 미작성 목록은 아래 생성 구간이 보여 준다.
@@ -97,6 +97,10 @@
 - **GET /api/cmap/topics** — 개념 지도
 - **GET /api/cmap/topics/:id/concepts** — 개념 지도
 - **GET /api/cmap/topics/:rootId/map** — 개념 지도
+- **GET /api/content/artist_notes_db** — 작가 노트
+- **GET /api/content/digest_db** — 한입 독서
+- **GET /api/content/literature_db** — 문학 나침반
+- **GET /api/content/science_db** — 과학
 - **GET /api/jgrammar/saved** — 문장 학습
 - **GET /api/me** — Speak Loop, 개념 지도, 과학, 관리자, 문장 학습, 문학 나침반, 사전, 스펠링 런, 음성 학습, 작가 노트, 한입 독서, 홈
 - **GET /api/review-due** — 사전
@@ -256,7 +260,7 @@
 ### 미작성 화면 (0개)
 (없음)
 
-화면 파일의 마지막 확인 커밋: 23d581c, 49287a8, 6ca38d2, 8753b0a, 9319dc0
+화면 파일의 마지막 확인 커밋: 23d581c, 49287a8, 6ca38d2, 7129663, 8753b0a, 9319dc0
 <!-- gen:end -->
 
 ## 작업 블록 규칙
@@ -281,7 +285,7 @@
 | [DB] | 저장소(DB 테이블) | PostgreSQL 테이블 | `reads`·`writes` 의 `DB:이름` |
 | [캐시] | 저장소(서버 캐시) | 같은 결과를 다시 만들지 않으려고 서버가 저장하는 테이블 | `reads`·`writes` 의 `캐시:이름` |
 | [기기] | 저장소(기기 저장값) | 브라우저 localStorage·sessionStorage 키 | `reads`·`writes` 의 `기기:키` |
-| [파일] | 저장소(파일) | DB 가 아닌 데이터 파일. 서버가 읽는 파일(data/ 아래)과 정적으로 내려주는 파일(public/ 아래 JSON·텍스트). 아래 9절 고정 목록의 이름만 쓴다 | `reads`·`writes` 의 `파일:이름` |
+| [파일] | 저장소(파일) | DB 가 아닌 데이터 파일. 서버가 읽는 파일(data/ 아래)과 정적으로 내려주는 파일(public/ 아래 텍스트)·로그인 뒤 API 로 내려주는 콘텐츠 JSON(data/content/). 아래 9절 고정 목록의 이름만 쓴다 | `reads`·`writes` 의 `파일:이름` |
 | [외부] | 외부 | 앱 밖의 서비스(아래 4절 고정 목록) | `externals` |
 | [모듈] | 모듈 | 여러 화면이 같이 쓰는 파일(저장소 안 경로, 존재하는 파일이어야 함) | `modules` |
 | [미작성] | 미작성 | 도면이 아직 없는 화면(README 화면 목록·map.html 점선) | (화면 파일 없음) |
@@ -359,13 +363,13 @@ Anthropic API(Claude Haiku) / OpenAI TTS(음성 합성) / OpenAI STT(음성 인�
 이 목록에 없는 이름은 머리말 reads·writes 에 쓸 수 없다(gen 이 멈춘다). 경로는 저장소 루트 기준이며 존재하는 파일이어야 한다. 쓰는 곳은 서버·화면 코드에는 없고(읽기 전용), 개발용 스크립트만 있으면 적었다.
 | 이름 | 경로 | 읽는 곳 | 쓰는 곳 |
 |---|---|---|---|
-| literature_db | public/literature_db.json | 문학 나침반(public/literature_compass.html:818 fetch) | 개발 스크립트 scripts/generate_literature_content.js:340 |
-| digest_db | public/digest_db.json | 한입 독서(public/digest_reading.html:680 fetch) | 개발 스크립트 scripts/generate_literature_content.js:341, scripts/validate_digest.js:133 |
-| science_db | public/science_db.json | 과학(public/science_reading.html:1209 fetch) | 없음 |
-| artist_notes_db | public/artist_notes_db.json | 작가 노트(public/artist_notes.html:531 fetch) | 없음 |
+| literature_db | data/content/literature_db.json | 서버 routes/content.js → 문학 나침반(public/literature_compass.html:821 fetch /api/content/literature_db) | 개발 스크립트 scripts/generate_literature_content.js:340 |
+| digest_db | data/content/digest_db.json | 서버 routes/content.js → 한입 독서(public/digest_reading.html:683 fetch /api/content/digest_db) | 개발 스크립트 scripts/generate_literature_content.js:341, scripts/validate_digest.js:133 |
+| science_db | data/content/science_db.json | 서버 routes/content.js → 과학(public/science_reading.html:1212 fetch /api/content/science_db) | 없음 |
+| artist_notes_db | data/content/artist_notes_db.json | 서버 routes/content.js → 작가 노트(public/artist_notes.html:534 fetch /api/content/artist_notes_db) | 없음 |
 | ocr_word_list | public/data/ocr-word-list.txt | 사전의 카메라 글자 인식(public/js/ocr/extractEnglishCandidates.js:195 fetch) | 없음 |
 | speakloop_content | data/speakloop/content.json | 서버(lib/speakloop_content.js:88 readFileSync) → Speak Loop·관리자 API | 없음 |
-- public/ 아래 파일은 `express.static`(server.js:57)이 로그인 없이 URL 로 보낸다. 화면의 권한 확인은 데이터를 받기 전 화면 코드가 할 뿐이다. data/ 아래 파일은 정적 폴더 밖이라 URL 로 열리지 않고 API 를 거친다.
+- public/ 아래 파일(여기서는 ocr_word_list)은 `express.static`(server.js:57)이 로그인 없이 URL 로 보낸다. 앞 4개 콘텐츠 파일은 data/content/ 로 옮겨 routes/content.js 가 로그인·권한을 확인한 뒤에만 보낸다(작업B-008). data/ 아래 파일은 정적 폴더 밖이라 URL 로 열리지 않고 API 를 거친다.
 - 새 데이터 파일이 생기면 이 표에 먼저 한 줄 추가한다(엔진·외부 이름 추가 절차와 같다).
 
 ## 10 api.md 형식 (API 한 장)
@@ -462,17 +466,21 @@ lib/db.js 의 DB init 에서 확인되는 테이블·서버 캐시마다 한 줄
 
 ## 공통 사항
 - 인증이 `공개` 가 아니면 requireAuth 가 매 요청마다 users 를 읽는다(middleware/auth.js:30). 이 읽기는 행마다 쓰지 않고 gen 이 계산한다. `권한:이름` 은 로그인을 포함하며 users 의 그 열을 한 번 더 읽는다. 행의 읽기·쓰기에 users 가 있으면 그 경로가 users 를 데이터로 읽거나 쓰는 것이다.
-- 권한 검사 방식: `권한:can_*`·`권한:perm_voice_study` 는 checkPermission(DB 오류·행 없음이면 허용, fail-open), `권한:perm_jgrammar`·`perm_speakloop`·`perm_versus`·`perm_concept_map` 은 각 라우터의 fail-closed 검사다(관리자 면제 여부 등 상세는 [초안](_draft/api-catalog-draft.md) 의 행별 인증 칸).
+- 권한 검사 방식: `권한:can_*`·`권한:perm_voice_study`·`perm_literature_compass`·`perm_digest_reading`·`perm_science_reading` 는 checkPermission(DB 오류·행 없음이면 허용, fail-open), `권한:perm_jgrammar`·`perm_speakloop`·`perm_versus`·`perm_concept_map` 은 각 라우터의 fail-closed 검사다(관리자 면제 여부 등 상세는 [초안](_draft/api-catalog-draft.md) 의 행별 인증 칸).
 - 모든 `/api/**` 는 DB 준비 대기 미들웨어(server.js:68)를 지난다. 정적 파일은 `express.static`(server.js:57)이 보낸다(라우트 아님).
 - `호출 화면` 의 `공용` 은 authGate.js·appHeader.js 가 부르는 것이다. gen 이 머리말 modules 에 authGate.js 가 있는 화면으로 펼쳐 계산한다.
 - 표 밖 설명은 아래 "행별 비고". 응답 뒤 백그라운드로 도는 작업은 비고에 적었다.
 
-## 기타 (2)
+## 기타 (6)
 
 | METHOD 경로 | 묶음 | 정의 | 인증 | 읽기 | 쓰기 | 엔진 | 외부 | 파일 | 호출 화면 | 근거 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | GET / | 기타 | server.js:49 | 공개 | - | - | - | - | - | - | 확인함 |
 | GET /admin | 기타 | server.js:53 | 공개 | - | - | - | - | - | - | 확인함 |
+| GET /api/content/literature_db | 기타 | routes/content.js:29 | 권한:perm_literature_compass | - | - | - | - | literature_db | 문학 나침반 | 확인함 |
+| GET /api/content/digest_db | 기타 | routes/content.js:30 | 권한:perm_digest_reading | - | - | - | - | digest_db | 한입 독서 | 확인함 |
+| GET /api/content/science_db | 기타 | routes/content.js:31 | 권한:perm_science_reading | - | - | - | - | science_db | 과학 | 확인함 |
+| GET /api/content/artist_notes_db | 기타 | routes/content.js:32 | 로그인 | - | - | - | - | artist_notes_db | 작가 노트 | 확인함 |
 
 ## 인증·계정 (3)
 
@@ -650,7 +658,7 @@ lib/db.js 의 DB init 에서 확인되는 테이블·서버 캐시마다 한 줄
 
 ## 생성 구간 (npm run blueprint:gen 이 만든다. 이 안은 손으로 고치지 않는다)
 <!-- gen:start -->
-> api.md 의 API 행 107개에서 만든다. 인증이 공개가 아닌 행은 users 를 읽는 것으로 계산한다(공통 규칙).
+> api.md 의 API 행 111개에서 만든다. 인증이 공개가 아닌 행은 users 를 읽는 것으로 계산한다(공통 규칙).
 
 ### 묶음별 API 수
 - 인증·계정: 3
@@ -661,7 +669,7 @@ lib/db.js 의 DB init 에서 확인되는 테이블·서버 캐시마다 한 줄
 - 스펠링 런 대결: 9
 - 음성 학습: 27
 - 개념 지도: 32
-- 기타: 2
+- 기타: 6
 
 ### 인증별 API 수
 - 공개: 4
@@ -670,11 +678,14 @@ lib/db.js 의 DB init 에서 확인되는 테이블·서버 캐시마다 한 줄
 - 권한:can_tts: 1
 - 권한:can_wordbook: 6
 - 권한:perm_concept_map: 32
+- 권한:perm_digest_reading: 1
 - 권한:perm_jgrammar: 4
+- 권한:perm_literature_compass: 1
+- 권한:perm_science_reading: 1
 - 권한:perm_speakloop: 5
 - 권한:perm_versus: 9
 - 권한:perm_voice_study: 27
-- 로그인: 4
+- 로그인: 5
 
 ### 테이블별 읽는·쓰는 API 수 ([DB]·[캐시]; users 읽기는 인증이 공개가 아닌 모든 API 포함)
 - **[DB] api_usage** — 읽는 API 22개 / 쓰는 API 22개
@@ -694,7 +705,7 @@ lib/db.js 의 DB init 에서 확인되는 테이블·서버 캐시마다 한 줄
 - **[DB] speakloop_audio** — 읽는 API 5개 / 쓰는 API 1개
 - **[DB] speakloop_progress** — 읽는 API 1개 / 쓰는 API 1개
 - **[캐시] tts_cache** — 읽는 API 1개 / 쓰는 API 3개
-- **[DB] users** — 읽는 API 104개 / 쓰는 API 3개
+- **[DB] users** — 읽는 API 108개 / 쓰는 API 3개
 - **[DB] voice_concepts** — 읽는 API 0개 / 쓰는 API 0개 (접근하는 API 없음)
 - **[DB] voice_image_sets** — 읽는 API 3개 / 쓰는 API 3개
 - **[DB] voice_images** — 읽는 API 2개 / 쓰는 API 1개
@@ -786,12 +797,12 @@ last_checked: 9319dc0
 screen: 작가 노트
 file: public/artist_notes.html
 engines: []
-calls: [GET /api/me]
+calls: [GET /api/me, GET /api/content/artist_notes_db]
 reads: [DB:users, 파일:artist_notes_db, 기기:mydict_token, 기기:artist_notes_field_filter, 기기:artist_notes_conquest_]
 writes: [기기:artist_notes_field_filter, 기기:artist_notes_conquest_]
 fallback: []
 flows: [
-  화면 열기 | →필요 로그인 ; →호출 GET /api/me ; →읽기 users ; →읽기 mydict_token ; →읽기 artist_notes_field_filter,
+  화면 열기 | →필요 로그인 ; →호출 GET /api/me ; →읽기 users ; →읽기 mydict_token ; →호출 GET /api/content/artist_notes_db ; →읽기 artist_notes_field_filter,
   분야 필터 | →쓰기 artist_notes_field_filter,
   정복 토글 | →쓰기 artist_notes_conquest_,
   정복 탭 | →읽기 artist_notes_conquest_,
@@ -802,7 +813,7 @@ requires: [로그인]
 navigates: [홈]
 externals: [Google Fonts]
 modules: [public/js/common/authGate.js, public/js/common/appHeader.js, public/js/common/dialog.js]
-last_checked: 23d581c
+last_checked: 7129663
 ---
 
 # 작가 노트 (public/artist_notes.html)
@@ -813,29 +824,29 @@ last_checked: 23d581c
 - 정복·분야 필터 기록은 브라우저 localStorage 에만 저장한다.
 
 ## 2 엔진
-- 없음. 퀴즈 문항은 데이터 파일의 quiz 배열에서 읽어 정복한 작가 것만 골라 쓴다(quizData :1030, buildQuestions :1058, 문항 설명 :416·:1028). 문항이 비어 있으면 "준비 중"(renderQuiz :1067). 서버·AI 호출 없음.
+- 없음. 퀴즈 문항은 데이터 파일의 quiz 배열에서 읽어 정복한 작가 것만 골라 쓴다(quizData :1035, buildQuestions :1063, 문항 설명 :416·:1033). 문항이 비어 있으면 "준비 중"(renderQuiz :1072). 서버·AI 호출 없음.
 
 ## 3 경로 (동작 → 화면 코드 → 서버 라우트)
-- 화면 열기 →필요 로그인 →호출 [API] GET /api/me — 이 화면의 스크립트는 직접 부르지 않고, 공통 게이트 authGate.js(:6)와 헤더 appHeader.js(:375, fetchMe :27)가 부른다 → routes/auth.js:101 →읽기 [DB] users(middleware/auth.js:30 인증, routes/auth.js:120) →읽기 [기기] mydict_token, artist_notes_field_filter(:448, 초기 분야 필터 읽기). 데이터는 로그인 확인과 별개로 loadDB(:529)가 바로 읽는다(권한 대기 없음).
-- 분야 필터 →쓰기 [기기] artist_notes_field_filter — 범례를 누르면 setFieldFilter(:563)가 저장하고 같은 분야를 다시 누르면 지운다(lsSet :450).
-- 정복 토글 →쓰기 [기기] artist_notes_conquest_<작가 id>(:470) — 상세의 정복 버튼 toggleConquest(:987) → setConquered(:470). 서버 호출 없음.
-- 정복 탭 →읽기 [기기] artist_notes_conquest_ — onTab('conq')(:997) → renderAndShowConq(:1025) → renderConq(:1012, getConqueredArtists :471).
-- 퀴즈 시작 →읽기 [기기] artist_notes_conquest_ — 퀴즈 탭 → startQuizFlow(:1072)가 정복 작가를 읽어 문항을 고른다. 정복이 0명이면 안내만 한다(:1076-1079). 점수는 저장하지 않는다.
-- 홈으로 이동 →이동 [화면] 홈 — 상단 공통 헤더의 METIS 로고(appHeader.js:129). 하단 내비의 "홈" 탭은 이 화면의 작가 목록이다(onTab :997 → showListView :497).
+- 화면 열기 →필요 로그인 →호출 [API] GET /api/me — 이 화면의 스크립트는 직접 부르지 않고, 공통 게이트 authGate.js(:6)와 헤더 appHeader.js(:375, fetchMe :27)가 부른다 → routes/auth.js:101 →읽기 [DB] users(middleware/auth.js:30 인증, routes/auth.js:120) →읽기 [기기] mydict_token, artist_notes_field_filter(:448, 초기 분야 필터 읽기). 데이터는 로그인 확인과 별개로 loadDB(:529)가 →호출 [API] GET /api/content/artist_notes_db(fetch :534 → routes/content.js:32)로 바로 받는다(권한 대기 없음, 토큰을 Authorization 으로 보낸다). 401 "로그인이 필요합니다"·403 "이용 권한이 없습니다"·그 밖 "네트워크 오류" 안내(:535-537).
+- 분야 필터 →쓰기 [기기] artist_notes_field_filter — 범례를 누르면 setFieldFilter(:568)가 저장하고 같은 분야를 다시 누르면 지운다(lsSet :450).
+- 정복 토글 →쓰기 [기기] artist_notes_conquest_<작가 id>(:470) — 상세의 정복 버튼 toggleConquest(:992) → setConquered(:470). 서버 호출 없음.
+- 정복 탭 →읽기 [기기] artist_notes_conquest_ — onTab('conq')(:1002) → renderAndShowConq(:1030) → renderConq(:1017, getConqueredArtists :471).
+- 퀴즈 시작 →읽기 [기기] artist_notes_conquest_ — 퀴즈 탭 → startQuizFlow(:1077)가 정복 작가를 읽어 문항을 고른다. 정복이 0명이면 안내만 한다(:1081-1084). 점수는 저장하지 않는다.
+- 홈으로 이동 →이동 [화면] 홈 — 상단 공통 헤더의 METIS 로고(appHeader.js:129). 하단 내비의 "홈" 탭은 이 화면의 작가 목록이다(onTab :1002 → showListView :497).
 
 ## 4 DB
 - →읽기: [DB] users(로그인·승인 확인용 /api/me).
 - →쓰기: 없음(DB).
 - 기기 저장값: localStorage `mydict_token`(읽기), `artist_notes_field_filter`(:448), `artist_notes_conquest_<id>`(:468-470, 값 'true'/'false'). 읽기·쓰기는 try/catch 로 감싸 저장소를 못 쓰는 환경에서도 멈추지 않는다(lsGet/lsSet :449-450).
-- 정적 파일(DB 아님): `GET /artist_notes_db.json`(fetch 'artist_notes_db.json', :531)을 express.static 이 보낸다(server.js:57). 최상위 키 version·last_updated·artists(12명)·quiz(42문항). 파일 저장소 후보: 작가 노트 → public/artist_notes_db.json.
-- [파일] →읽기: artist_notes_db(public/artist_notes_db.json, 화면이 fetch 한다 :531). 정적 파일이라 서버 라우트 없이 express.static 이 보낸다(server.js:57).
+- 파일(DB 아님): `GET /api/content/artist_notes_db`(fetch :534)가 data/content/artist_notes_db.json 을 서버(routes/content.js:32)가 읽어 보낸다. 이전에는 public/ 아래라 URL 로 누구나 열렸다(작업B-008). 최상위 키 version·last_updated·artists(12명)·quiz(42문항). 파일 저장소: data/content/artist_notes_db.json.
+- [파일] →읽기: artist_notes_db(data/content/artist_notes_db.json, 서버 routes/content.js:32 가 읽어 `GET /api/content/artist_notes_db` 로 보낸다. 화면 fetch :534). express.static 은 이 파일을 보내지 않는다(정적 폴더 밖). 접근: requireAuth(로그인·승인)만 확인(권한 열 없음). 파일 읽기 실패는 500 {ok:false,error}.
 
 ## 5 연결
-- [API] GET /api/me(게이트·헤더 경유). [외부] Google Fonts(:11).
+- [API] GET /api/me(게이트·헤더 경유), GET /api/content/artist_notes_db(위 3절). [외부] Google Fonts(:11).
 - [모듈] authGate.js(:6), appHeader.js(:375), dialog.js(:377).
 - [이동] 작가 노트 →이동 홈.
-- [미확인] 작가 상세·캐러셀 표시 규칙(:929 이후)과 문항 선택 세부(pickBalanced :1044).
-- [파일] artist_notes_db(public/artist_notes_db.json, LEGEND 9절).
+- [미확인] 작가 상세·캐러셀 표시 규칙(:934 이후)과 문항 선택 세부(pickBalanced :1049).
+- [파일] artist_notes_db(data/content/artist_notes_db.json, LEGEND 9절).
 
 =====================================================================
 ### 파일: docs/blueprint/screens/concept_map.md
@@ -1033,12 +1044,12 @@ last_checked: 9319dc0
 screen: 한입 독서
 file: public/digest_reading.html
 engines: []
-calls: [GET /api/me]
+calls: [GET /api/me, GET /api/content/digest_db]
 reads: [DB:users, 파일:digest_db, 기기:mydict_token, 기기:digest_genre_filter, 기기:digest_conquest_]
 writes: [기기:digest_genre_filter, 기기:digest_conquest_]
 fallback: []
 flows: [
-  화면 열기 | →필요 로그인 ; →필요 권한:perm_digest_reading ; →호출 GET /api/me ; →읽기 users ; →읽기 mydict_token ; →읽기 digest_genre_filter,
+  화면 열기 | →필요 로그인 ; →필요 권한:perm_digest_reading ; →호출 GET /api/me ; →읽기 users ; →읽기 mydict_token ; →호출 GET /api/content/digest_db ; →읽기 digest_genre_filter,
   장르 필터 | →쓰기 digest_genre_filter,
   정복 토글 | →쓰기 digest_conquest_,
   정복 탭 | →읽기 digest_conquest_,
@@ -1049,7 +1060,7 @@ requires: [로그인, 권한:perm_digest_reading]
 navigates: [홈]
 externals: [Google Fonts]
 modules: [public/js/common/authGate.js, public/js/common/appHeader.js, public/js/common/dialog.js]
-last_checked: 23d581c
+last_checked: 7129663
 ---
 
 # 한입 독서 (public/digest_reading.html)
@@ -1060,30 +1071,30 @@ last_checked: 23d581c
 - "정복" 기록은 서버가 아니라 브라우저 localStorage 에만 쌓인다(:582-588).
 
 ## 2 엔진
-- 없음. 퀴즈 문항은 정복한 작품의 데이터로 브라우저가 만든다(buildQuestions :1308). 서버·AI 호출 없음.
+- 없음. 퀴즈 문항은 정복한 작품의 데이터로 브라우저가 만든다(buildQuestions :1313). 서버·AI 호출 없음.
 
 ## 3 경로 (동작 → 화면 코드 → 서버 라우트)
-- 화면 열기 →필요 로그인·권한:perm_digest_reading →호출 [API] GET /api/me — loadDB(:672)가 checkPermission(:660, fetch :664 → routes/auth.js:101)을 먼저 부른다 →읽기 [DB] users(routes/auth.js:120) →읽기 [기기] mydict_token(:661), digest_genre_filter(:569). 권한 false 면 데이터 파일을 요청하지 않고 안내(:674-678, :499).
-- 장르 필터 →쓰기 [기기] digest_genre_filter — 범례의 장르를 누르면 setGenreFilter(:735)가 같은 장르를 다시 누를 때까지 저장하고 해제하면 지운다(:737-738).
-- 정복 토글 →쓰기 [기기] digest_conquest_<작품 id>(키 앞부분 `digest_conquest_`, :587) — 상세의 정복 버튼 toggleConquest(:1282) → setConquered(:586). 서버 호출 없음.
-- 정복 탭 →읽기 [기기] digest_conquest_ — onTab('conq')(:1131) → renderAndShowConq(:1159) → renderConq(:1147, getConqueredWorks :590 → isConquered :582).
-- 퀴즈 시작 →읽기 [기기] digest_conquest_ — 퀴즈 탭 → startQuizFlow(:1290)가 정복 작품을 읽어 문항을 만든다(buildQuestions :1308). 정복이 0개면 안내만 하고 시작하지 않는다(:1292-1295). 점수는 저장하지 않는다.
-- 홈으로 이동 →이동 [화면] 홈 — 상단 공통 헤더의 METIS 로고(appHeader.js:129)와 권한 없음 안내의 "METIS 홈으로"(:499). 하단 내비의 "홈" 탭은 이 화면의 작품 목록이다(onTab :1131 → showListView :629).
+- 화면 열기 →필요 로그인·권한:perm_digest_reading →호출 [API] GET /api/me — loadDB(:672)가 checkPermission(:660, fetch :664 → routes/auth.js:101)을 먼저 부른다 →읽기 [DB] users(routes/auth.js:120) →읽기 [기기] mydict_token(:661), digest_genre_filter(:569). 권한 false 면 데이터 파일을 요청하지 않고 안내(:674-678, :499). 통과하면 →호출 [API] GET /api/content/digest_db(fetch :683 → routes/content.js:30, 토큰을 Authorization 으로 보낸다). 401 "로그인이 필요합니다"·403 "이용 권한이 없습니다"·그 밖 "네트워크 오류" 안내(:684-686).
+- 장르 필터 →쓰기 [기기] digest_genre_filter — 범례의 장르를 누르면 setGenreFilter(:740)가 같은 장르를 다시 누를 때까지 저장하고 해제하면 지운다(:742-743).
+- 정복 토글 →쓰기 [기기] digest_conquest_<작품 id>(키 앞부분 `digest_conquest_`, :587) — 상세의 정복 버튼 toggleConquest(:1287) → setConquered(:586). 서버 호출 없음.
+- 정복 탭 →읽기 [기기] digest_conquest_ — onTab('conq')(:1136) → renderAndShowConq(:1164) → renderConq(:1152, getConqueredWorks :590 → isConquered :582).
+- 퀴즈 시작 →읽기 [기기] digest_conquest_ — 퀴즈 탭 → startQuizFlow(:1295)가 정복 작품을 읽어 문항을 만든다(buildQuestions :1313). 정복이 0개면 안내만 하고 시작하지 않는다(:1297-1300). 점수는 저장하지 않는다.
+- 홈으로 이동 →이동 [화면] 홈 — 상단 공통 헤더의 METIS 로고(appHeader.js:129)와 권한 없음 안내의 "METIS 홈으로"(:499). 하단 내비의 "홈" 탭은 이 화면의 작품 목록이다(onTab :1136 → showListView :629).
 
 ## 4 DB
 - →읽기: [DB] users(권한 확인용 /api/me).
 - →쓰기: 없음(DB). 기기 저장값은 위 3절.
 - 기기 저장값: localStorage `mydict_token`(읽기), `digest_genre_filter`(:568, 읽기·쓰기·삭제), `digest_conquest_<id>`(:582-588, 작품마다 한 키, 값 'true'/'false').
-- 정적 파일(DB 아님): `GET /digest_db.json`(fetch 'digest_db.json', :680)을 express.static 이 보낸다(server.js:57). 최상위 키 version·last_updated·authors·works(132개 작품). 파일 저장소 후보: 한입 독서 → public/digest_db.json.
-- [파일] →읽기: digest_db(public/digest_db.json, 화면이 fetch 한다 :680). 정적 파일이라 서버 라우트 없이 express.static 이 보낸다(server.js:57).
+- 파일(DB 아님): `GET /api/content/digest_db`(fetch :683)가 data/content/digest_db.json 을 서버(routes/content.js:30)가 읽어 보낸다. 이전에는 public/ 아래라 URL 로 누구나 열렸다(작업B-008). 최상위 키 version·last_updated·authors·works(132개 작품). 파일 저장소: data/content/digest_db.json.
+- [파일] →읽기: digest_db(data/content/digest_db.json, 서버 routes/content.js:30 가 읽어 `GET /api/content/digest_db` 로 보낸다. 화면 fetch :683). express.static 은 이 파일을 보내지 않는다(정적 폴더 밖). 접근: requireAuth(로그인·승인) 뒤 `users.perm_digest_reading` 가 명시적 false 일 때만 403(권한 확인 오류·행 없음은 통과). 파일 읽기 실패는 500 {ok:false,error}.
 
 ## 5 연결
-- [API] GET /api/me. [외부] Google Fonts(:11).
+- [API] GET /api/me, GET /api/content/digest_db(위 3절). [외부] Google Fonts(:11).
 - [기기] 위 4절. 다른 읽기 화면과 키 접두사가 다르다(digest_·science_·artist_notes_).
 - [모듈] authGate.js(:6), appHeader.js(:483), dialog.js(:485).
 - [이동] 한입 독서 →이동 홈.
-- [미확인] 상세 화면·캐러셀의 표시 규칙(:1177-1260 이후 렌더링)과 퀴즈 문항 구성 세부.
-- [파일] digest_db(public/digest_db.json, LEGEND 9절).
+- [미확인] 상세 화면·캐러셀의 표시 규칙(:1182-1265 이후 렌더링)과 퀴즈 문항 구성 세부.
+- [파일] digest_db(data/content/digest_db.json, LEGEND 9절).
 
 =====================================================================
 ### 파일: docs/blueprint/screens/home.md
@@ -1207,12 +1218,12 @@ last_checked: 8753b0a
 screen: 문학 나침반
 file: public/literature_compass.html
 engines: []
-calls: [GET /api/me]
+calls: [GET /api/me, GET /api/content/literature_db]
 reads: [DB:users, 파일:literature_db, 기기:mydict_token]
 writes: []
 fallback: []
 flows: [
-  화면 열기 | →필요 로그인 ; →필요 권한:perm_literature_compass ; →호출 GET /api/me ; →읽기 users ; →읽기 mydict_token,
+  화면 열기 | →필요 로그인 ; →필요 권한:perm_literature_compass ; →호출 GET /api/me ; →읽기 users ; →읽기 mydict_token ; →호출 GET /api/content/literature_db,
   어휘 사전 이동 | →이동 사전,
   홈으로 이동 | →이동 홈
 ]
@@ -1220,37 +1231,37 @@ requires: [로그인, 권한:perm_literature_compass]
 navigates: [홈, 사전]
 externals: [Google Fonts]
 modules: [public/js/common/authGate.js, public/js/common/appHeader.js, public/js/common/dialog.js]
-last_checked: 23d581c
+last_checked: 7129663
 ---
 
 # 문학 나침반 (public/literature_compass.html)
 
 ## 1 기능
-- 시대별 문학 사조 타임라인에서 사조를 골라 브리핑 → 카드(뒤집기) → 퀴즈(짝짓기·O/X·객관식)로 학습한다. 장르 탭(전체·시·소설·수필·희곡, :832)으로 목록을 거른다. 하단 내비는 홈·퀴즈·사전(:690-697).
+- 시대별 문학 사조 타임라인에서 사조를 골라 브리핑 → 카드(뒤집기) → 퀴즈(짝짓기·O/X·객관식)로 학습한다. 장르 탭(전체·시·소설·수필·희곡, :837)으로 목록을 거른다. 하단 내비는 홈·퀴즈·사전(:690-697).
 - 접근: 로그인(authGate) + `users.perm_literature_compass`. 이 화면의 권한 확인은 명시적 false 일 때만 막는다(:805, 토큰 없음·응답 오류는 통과) — 공통 게이트가 로그인을 따로 막는다.
 - 읽기 전용 화면이다. 학습 결과·퀴즈 점수는 어디에도 저장하지 않는다(localStorage 키는 mydict_token 읽기뿐, 파일 안 localStorage 호출 :799 한 곳).
 
 ## 2 엔진
-- 없음. 퀴즈 문항은 데이터에서 매번 브라우저가 만든다(buildQuizData :1173). 서버·AI 호출 없음.
+- 없음. 퀴즈 문항은 데이터에서 매번 브라우저가 만든다(buildQuizData :1178). 서버·AI 호출 없음.
 
 ## 3 경로 (동작 → 화면 코드 → 서버 라우트)
-- 화면 열기 →필요 로그인(authGate.js, 토큰 없으면 홈으로) →필요 권한:perm_literature_compass →호출 [API] GET /api/me — loadDB(:810)가 checkPermission(:798)을 먼저 부른다(fetch :802 → routes/auth.js:101) →읽기 [DB] users(routes/auth.js:120 의 perm 열, 인증은 middleware/auth.js:30). 권한이 false 면 데이터 파일을 요청하지 않고 "이용 권한이 없습니다" 안내(:812-816, :590)를 보인다. →읽기 [기기] mydict_token(:799). 정적 파일 읽기는 4절.
-- 어휘 사전 이동 →이동 [화면] 사전 — 하단 내비 "사전"(:695) 및 홈 화면의 "어휘 사전 →" 링크(:937)는 `/english_dictionary.html` 로 간다. 서버 호출 없음.
-- 홈으로 이동 →이동 [화면] 홈 — 상단 공통 헤더의 METIS 로고 `/`(appHeader.js:129)와 권한 없음 안내의 "METIS 홈으로"(:594). 하단 내비의 "홈" 탭(:692)은 이 화면 안의 사조 목록(goHome :960)이지 [화면] 홈이 아니다.
-- 사조 브리핑·카드·퀴즈 — 화면 안에서만 전환한다(showBriefing :966, showCards :1012, startQuiz :1259, 퀴즈 목록 :779). 서버·저장소 접근이 없어 흐름에 넣지 않았다(의도적 제외).
+- 화면 열기 →필요 로그인(authGate.js, 토큰 없으면 홈으로) →필요 권한:perm_literature_compass →호출 [API] GET /api/me — loadDB(:810)가 checkPermission(:798)을 먼저 부른다(fetch :802 → routes/auth.js:101) →읽기 [DB] users(routes/auth.js:120 의 perm 열, 인증은 middleware/auth.js:30). 권한이 false 면 데이터 파일을 요청하지 않고 "이용 권한이 없습니다" 안내(:812-816, :590)를 보인다. →읽기 [기기] mydict_token(:799). 권한 통과 뒤 데이터는 →호출 [API] GET /api/content/literature_db(:821, routes/content.js:29)로 받는다. 401·403 이면 안내만 보인다(:822-823). 파일 읽기는 4절.
+- 어휘 사전 이동 →이동 [화면] 사전 — 하단 내비 "사전"(:695) 및 홈 화면의 "어휘 사전 →" 링크(:942)는 `/english_dictionary.html` 로 간다. 서버 호출 없음.
+- 홈으로 이동 →이동 [화면] 홈 — 상단 공통 헤더의 METIS 로고 `/`(appHeader.js:129)와 권한 없음 안내의 "METIS 홈으로"(:594). 하단 내비의 "홈" 탭(:692)은 이 화면 안의 사조 목록(goHome :965)이지 [화면] 홈이 아니다.
+- 사조 브리핑·카드·퀴즈 — 화면 안에서만 전환한다(showBriefing :971, showCards :1017, startQuiz :1264, 퀴즈 목록 :779). 서버·저장소 접근이 없어 흐름에 넣지 않았다(의도적 제외).
 
 ## 4 DB
 - →읽기: [DB] users(권한 확인용 /api/me, perm_literature_compass).
 - →쓰기: 없음.
-- 정적 파일(DB 아님): `GET /literature_db.json`(fetch 'literature_db.json', :818)을 express.static 이 public/ 에서 보낸다(server.js:57). 최상위 키 version·last_updated·eras. 파일 저장소 후보: 문학 나침반 → public/literature_db.json.
-- [파일] →읽기: literature_db(public/literature_db.json, 화면이 fetch 한다 :818). 정적 파일이라 서버 라우트 없이 express.static 이 보낸다(server.js:57).
+- 파일(DB 아님): `GET /api/content/literature_db`(fetch :821)가 data/content/literature_db.json 을 서버(routes/content.js:29)가 읽어 보낸다. 이전에는 public/ 아래라 URL 로 누구나 열렸다(작업B-008). 최상위 키 version·last_updated·eras. 파일 저장소: data/content/literature_db.json.
+- [파일] →읽기: literature_db(data/content/literature_db.json, 서버 routes/content.js:29 가 읽어 `GET /api/content/literature_db` 로 보낸다. 화면 fetch :821). express.static 은 이 파일을 보내지 않는다(정적 폴더 밖). 접근: requireAuth(로그인·승인) 뒤 `users.perm_literature_compass` 가 명시적 false 일 때만 403(권한 확인 오류·행 없음은 통과). 파일 읽기 실패는 500 {ok:false,error}.
 
 ## 5 연결
-- [API] GET /api/me(위 3절). [외부] Google Fonts(:11).
+- [API] GET /api/me, GET /api/content/literature_db(위 3절). [외부] Google Fonts(:11).
 - [모듈] public/js/common/authGate.js(:6), appHeader.js(:578), dialog.js(:580, 퀴즈 중단 확인 metisConfirm).
 - [이동] 문학 나침반 →이동 홈·사전.
-- [미확인] 카드 뒤집기·퀴즈 채점의 세부 규칙(1173-1560)은 줄 단위로 읽지 않았다.
-- [파일] literature_db(public/literature_db.json, LEGEND 9절).
+- [미확인] 카드 뒤집기·퀴즈 채점의 세부 규칙(1178-1565)은 줄 단위로 읽지 않았다.
+- [파일] literature_db(data/content/literature_db.json, LEGEND 9절).
 
 =====================================================================
 ### 파일: docs/blueprint/screens/science.md
@@ -1260,12 +1271,12 @@ last_checked: 23d581c
 screen: 과학
 file: public/science_reading.html
 engines: []
-calls: [GET /api/me]
+calls: [GET /api/me, GET /api/content/science_db]
 reads: [DB:users, 파일:science_db, 기기:mydict_token, 기기:science_conquest_]
 writes: [기기:science_conquest_]
 fallback: []
 flows: [
-  화면 열기 | →필요 로그인 ; →필요 권한:perm_science_reading ; →호출 GET /api/me ; →읽기 users ; →읽기 mydict_token,
+  화면 열기 | →필요 로그인 ; →필요 권한:perm_science_reading ; →호출 GET /api/me ; →읽기 users ; →읽기 mydict_token ; →호출 GET /api/content/science_db,
   정복 토글 | →쓰기 science_conquest_,
   정복 탭 | →읽기 science_conquest_,
   퀴즈 시작 | →읽기 science_conquest_,
@@ -1275,13 +1286,13 @@ requires: [로그인, 권한:perm_science_reading]
 navigates: [홈]
 externals: [Google Fonts]
 modules: [public/js/common/authGate.js, public/js/common/appHeader.js, public/js/common/dialog.js]
-last_checked: 23d581c
+last_checked: 7129663
 ---
 
 # 과학 (public/science_reading.html)
 
 ## 1 기능
-- 과목 선택(과목별 개념 수, :1093) → 과목별 캐러셀(:1274) → 개념 상세(:1594, 정복하기) → 정복 탭(정복한 개념을 과목별로) → 퀴즈. 하단 내비는 홈·정복·퀴즈(:556-559). 한입 독서를 복제한 독립 파일이며 코드·데이터·저장 키를 공유하지 않는다(:17).
+- 과목 선택(과목별 개념 수, :1093) → 과목별 캐러셀(:1279) → 개념 상세(:1599, 정복하기) → 정복 탭(정복한 개념을 과목별로) → 퀴즈. 하단 내비는 홈·정복·퀴즈(:556-559). 한입 독서를 복제한 독립 파일이며 코드·데이터·저장 키를 공유하지 않는다(:17).
 - 접근: 로그인(authGate) + `users.perm_science_reading`. 확인은 명시적 false 일 때만 막는다(:1196). localStorage 접근 자체가 막힌 환경이면 토큰 없음으로 보고 통과한다(:1190).
 - 정복 기록은 브라우저 localStorage 에만 저장한다(서버·DB 없음, :593).
 
@@ -1289,7 +1300,7 @@ last_checked: 23d581c
 - 없음. 퀴즈는 정복한 개념의 데이터(title·one_line·key_points)를 고정 문구와 조합해 브라우저가 만든다(:819, "API·비용 없음" 주석 :642). 서버·AI 호출 없음.
 
 ## 3 경로 (동작 → 화면 코드 → 서버 라우트)
-- 화면 열기 →필요 로그인·권한:perm_science_reading →호출 [API] GET /api/me — loadDB(:1201)가 checkPermission(:1186, fetch :1193 → routes/auth.js:101)을 먼저 부른다 →읽기 [DB] users(routes/auth.js:120) →읽기 [기기] mydict_token(:1190). 권한 false 면 데이터 파일을 요청하지 않고 안내(:1203-1207, :485).
+- 화면 열기 →필요 로그인·권한:perm_science_reading →호출 [API] GET /api/me — loadDB(:1201)가 checkPermission(:1186, fetch :1193 → routes/auth.js:101)을 먼저 부른다 →읽기 [DB] users(routes/auth.js:120) →읽기 [기기] mydict_token(:1190). 권한 false 면 데이터 파일을 요청하지 않고 안내(:1203-1207, :485). 통과하면 →호출 [API] GET /api/content/science_db(fetch :1212 → routes/content.js:31, 토큰을 Authorization 으로 보낸다). 401 "로그인이 필요합니다"·403 "이용 권한이 없습니다"·그 밖 "네트워크 오류" 안내(:1213-1215).
 - 정복 토글 →쓰기 [기기] science_conquest_<개념 id>(키 앞부분 `science_conquest_`, :597) — 상세의 정복 버튼 toggleConquest(:628) → setConquered(:605). 서버 호출 없음.
 - 정복 탭 →읽기 [기기] science_conquest_ — onTab('conq')(:836) → goConq(:862) → renderConq(:846, getConqueredConcepts :614 → isConquered :600).
 - 퀴즈 시작 →읽기 [기기] science_conquest_ — 퀴즈 탭 onQuizTab(:879) → startQuizFlow(:891)가 정복 개념을 읽어 문항을 만든다(buildQuestions :819). 정복이 0개면 안내만 한다(:893-896). 점수는 저장하지 않는다.
@@ -1299,15 +1310,15 @@ last_checked: 23d581c
 - →읽기: [DB] users(권한 확인용 /api/me).
 - →쓰기: 없음(DB).
 - 기기 저장값: localStorage `mydict_token`(읽기), `science_conquest_<id>`(:597-612, 개념마다 한 키, 값 'true'/'false'). 필터 키는 없다(localStorage 호출은 이 두 종류뿐).
-- 정적 파일(DB 아님): `GET /science_db.json`(fetch 'science_db.json', :1209)을 express.static 이 보낸다(server.js:57). 최상위 키 version·last_updated·concepts(32개 개념). 파일 저장소 후보: 과학 → public/science_db.json.
-- [파일] →읽기: science_db(public/science_db.json, 화면이 fetch 한다 :1209). 정적 파일이라 서버 라우트 없이 express.static 이 보낸다(server.js:57).
+- 파일(DB 아님): `GET /api/content/science_db`(fetch :1212)가 data/content/science_db.json 을 서버(routes/content.js:31)가 읽어 보낸다. 이전에는 public/ 아래라 URL 로 누구나 열렸다(작업B-008). 최상위 키 version·last_updated·concepts(32개 개념). 파일 저장소: data/content/science_db.json.
+- [파일] →읽기: science_db(data/content/science_db.json, 서버 routes/content.js:31 가 읽어 `GET /api/content/science_db` 로 보낸다. 화면 fetch :1212). express.static 은 이 파일을 보내지 않는다(정적 폴더 밖). 접근: requireAuth(로그인·승인) 뒤 `users.perm_science_reading` 가 명시적 false 일 때만 403(권한 확인 오류·행 없음은 통과). 파일 읽기 실패는 500 {ok:false,error}.
 
 ## 5 연결
-- [API] GET /api/me. [외부] Google Fonts(:11).
+- [API] GET /api/me, GET /api/content/science_db(위 3절). [외부] Google Fonts(:11).
 - [모듈] authGate.js(:6), appHeader.js(:469), dialog.js(:471).
 - [이동] 과학 →이동 홈. 주소 `?field=`·`?tab=conq` 로 같은 화면 안의 보기를 가리키는 history 이동이 있으나(:832, :1091) 다른 화면으로 가지 않는다.
-- [미확인] 캐러셀 표시·관련 개념(related) 규칙의 세부(:664-725, :1274 이후).
-- [파일] science_db(public/science_db.json, LEGEND 9절).
+- [미확인] 캐러셀 표시·관련 개념(related) 규칙의 세부(:664-725, :1279 이후).
+- [파일] science_db(data/content/science_db.json, LEGEND 9절).
 
 =====================================================================
 ### 파일: docs/blueprint/screens/speak_loop.md

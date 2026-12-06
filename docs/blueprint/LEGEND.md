@@ -12,7 +12,7 @@
 | [DB] | 저장소(DB 테이블) | PostgreSQL 테이블 | `reads`·`writes` 의 `DB:이름` |
 | [캐시] | 저장소(서버 캐시) | 같은 결과를 다시 만들지 않으려고 서버가 저장하는 테이블 | `reads`·`writes` 의 `캐시:이름` |
 | [기기] | 저장소(기기 저장값) | 브라우저 localStorage·sessionStorage 키 | `reads`·`writes` 의 `기기:키` |
-| [파일] | 저장소(파일) | DB 가 아닌 데이터 파일. 서버가 읽는 파일(data/ 아래)과 정적으로 내려주는 파일(public/ 아래 JSON·텍스트). 아래 9절 고정 목록의 이름만 쓴다 | `reads`·`writes` 의 `파일:이름` |
+| [파일] | 저장소(파일) | DB 가 아닌 데이터 파일. 서버가 읽는 파일(data/ 아래)과 정적으로 내려주는 파일(public/ 아래 텍스트)·로그인 뒤 API 로 내려주는 콘텐츠 JSON(data/content/). 아래 9절 고정 목록의 이름만 쓴다 | `reads`·`writes` 의 `파일:이름` |
 | [외부] | 외부 | 앱 밖의 서비스(아래 4절 고정 목록) | `externals` |
 | [모듈] | 모듈 | 여러 화면이 같이 쓰는 파일(저장소 안 경로, 존재하는 파일이어야 함) | `modules` |
 | [미작성] | 미작성 | 도면이 아직 없는 화면(README 화면 목록·map.html 점선) | (화면 파일 없음) |
@@ -90,13 +90,13 @@ Anthropic API(Claude Haiku) / OpenAI TTS(음성 합성) / OpenAI STT(음성 인�
 이 목록에 없는 이름은 머리말 reads·writes 에 쓸 수 없다(gen 이 멈춘다). 경로는 저장소 루트 기준이며 존재하는 파일이어야 한다. 쓰는 곳은 서버·화면 코드에는 없고(읽기 전용), 개발용 스크립트만 있으면 적었다.
 | 이름 | 경로 | 읽는 곳 | 쓰는 곳 |
 |---|---|---|---|
-| literature_db | public/literature_db.json | 문학 나침반(public/literature_compass.html:818 fetch) | 개발 스크립트 scripts/generate_literature_content.js:340 |
-| digest_db | public/digest_db.json | 한입 독서(public/digest_reading.html:680 fetch) | 개발 스크립트 scripts/generate_literature_content.js:341, scripts/validate_digest.js:133 |
-| science_db | public/science_db.json | 과학(public/science_reading.html:1209 fetch) | 없음 |
-| artist_notes_db | public/artist_notes_db.json | 작가 노트(public/artist_notes.html:531 fetch) | 없음 |
+| literature_db | data/content/literature_db.json | 서버 routes/content.js → 문학 나침반(public/literature_compass.html:821 fetch /api/content/literature_db) | 개발 스크립트 scripts/generate_literature_content.js:340 |
+| digest_db | data/content/digest_db.json | 서버 routes/content.js → 한입 독서(public/digest_reading.html:683 fetch /api/content/digest_db) | 개발 스크립트 scripts/generate_literature_content.js:341, scripts/validate_digest.js:133 |
+| science_db | data/content/science_db.json | 서버 routes/content.js → 과학(public/science_reading.html:1212 fetch /api/content/science_db) | 없음 |
+| artist_notes_db | data/content/artist_notes_db.json | 서버 routes/content.js → 작가 노트(public/artist_notes.html:534 fetch /api/content/artist_notes_db) | 없음 |
 | ocr_word_list | public/data/ocr-word-list.txt | 사전의 카메라 글자 인식(public/js/ocr/extractEnglishCandidates.js:195 fetch) | 없음 |
 | speakloop_content | data/speakloop/content.json | 서버(lib/speakloop_content.js:88 readFileSync) → Speak Loop·관리자 API | 없음 |
-- public/ 아래 파일은 `express.static`(server.js:57)이 로그인 없이 URL 로 보낸다. 화면의 권한 확인은 데이터를 받기 전 화면 코드가 할 뿐이다. data/ 아래 파일은 정적 폴더 밖이라 URL 로 열리지 않고 API 를 거친다.
+- public/ 아래 파일(여기서는 ocr_word_list)은 `express.static`(server.js:57)이 로그인 없이 URL 로 보낸다. 앞 4개 콘텐츠 파일은 data/content/ 로 옮겨 routes/content.js 가 로그인·권한을 확인한 뒤에만 보낸다(작업B-008). data/ 아래 파일은 정적 폴더 밖이라 URL 로 열리지 않고 API 를 거친다.
 - 새 데이터 파일이 생기면 이 표에 먼저 한 줄 추가한다(엔진·외부 이름 추가 절차와 같다).
 
 ## 10 api.md 형식 (API 한 장)

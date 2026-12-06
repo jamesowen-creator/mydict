@@ -4,17 +4,21 @@
 
 ## 공통 사항
 - 인증이 `공개` 가 아니면 requireAuth 가 매 요청마다 users 를 읽는다(middleware/auth.js:30). 이 읽기는 행마다 쓰지 않고 gen 이 계산한다. `권한:이름` 은 로그인을 포함하며 users 의 그 열을 한 번 더 읽는다. 행의 읽기·쓰기에 users 가 있으면 그 경로가 users 를 데이터로 읽거나 쓰는 것이다.
-- 권한 검사 방식: `권한:can_*`·`권한:perm_voice_study` 는 checkPermission(DB 오류·행 없음이면 허용, fail-open), `권한:perm_jgrammar`·`perm_speakloop`·`perm_versus`·`perm_concept_map` 은 각 라우터의 fail-closed 검사다(관리자 면제 여부 등 상세는 [초안](_draft/api-catalog-draft.md) 의 행별 인증 칸).
+- 권한 검사 방식: `권한:can_*`·`권한:perm_voice_study`·`perm_literature_compass`·`perm_digest_reading`·`perm_science_reading` 는 checkPermission(DB 오류·행 없음이면 허용, fail-open), `권한:perm_jgrammar`·`perm_speakloop`·`perm_versus`·`perm_concept_map` 은 각 라우터의 fail-closed 검사다(관리자 면제 여부 등 상세는 [초안](_draft/api-catalog-draft.md) 의 행별 인증 칸).
 - 모든 `/api/**` 는 DB 준비 대기 미들웨어(server.js:68)를 지난다. 정적 파일은 `express.static`(server.js:57)이 보낸다(라우트 아님).
 - `호출 화면` 의 `공용` 은 authGate.js·appHeader.js 가 부르는 것이다. gen 이 머리말 modules 에 authGate.js 가 있는 화면으로 펼쳐 계산한다.
 - 표 밖 설명은 아래 "행별 비고". 응답 뒤 백그라운드로 도는 작업은 비고에 적었다.
 
-## 기타 (2)
+## 기타 (6)
 
 | METHOD 경로 | 묶음 | 정의 | 인증 | 읽기 | 쓰기 | 엔진 | 외부 | 파일 | 호출 화면 | 근거 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | GET / | 기타 | server.js:49 | 공개 | - | - | - | - | - | - | 확인함 |
 | GET /admin | 기타 | server.js:53 | 공개 | - | - | - | - | - | - | 확인함 |
+| GET /api/content/literature_db | 기타 | routes/content.js:29 | 권한:perm_literature_compass | - | - | - | - | literature_db | 문학 나침반 | 확인함 |
+| GET /api/content/digest_db | 기타 | routes/content.js:30 | 권한:perm_digest_reading | - | - | - | - | digest_db | 한입 독서 | 확인함 |
+| GET /api/content/science_db | 기타 | routes/content.js:31 | 권한:perm_science_reading | - | - | - | - | science_db | 과학 | 확인함 |
+| GET /api/content/artist_notes_db | 기타 | routes/content.js:32 | 로그인 | - | - | - | - | artist_notes_db | 작가 노트 | 확인함 |
 
 ## 인증·계정 (3)
 
@@ -192,7 +196,7 @@
 
 ## 생성 구간 (npm run blueprint:gen 이 만든다. 이 안은 손으로 고치지 않는다)
 <!-- gen:start -->
-> api.md 의 API 행 107개에서 만든다. 인증이 공개가 아닌 행은 users 를 읽는 것으로 계산한다(공통 규칙).
+> api.md 의 API 행 111개에서 만든다. 인증이 공개가 아닌 행은 users 를 읽는 것으로 계산한다(공통 규칙).
 
 ### 묶음별 API 수
 - 인증·계정: 3
@@ -203,7 +207,7 @@
 - 스펠링 런 대결: 9
 - 음성 학습: 27
 - 개념 지도: 32
-- 기타: 2
+- 기타: 6
 
 ### 인증별 API 수
 - 공개: 4
@@ -212,11 +216,14 @@
 - 권한:can_tts: 1
 - 권한:can_wordbook: 6
 - 권한:perm_concept_map: 32
+- 권한:perm_digest_reading: 1
 - 권한:perm_jgrammar: 4
+- 권한:perm_literature_compass: 1
+- 권한:perm_science_reading: 1
 - 권한:perm_speakloop: 5
 - 권한:perm_versus: 9
 - 권한:perm_voice_study: 27
-- 로그인: 4
+- 로그인: 5
 
 ### 테이블별 읽는·쓰는 API 수 ([DB]·[캐시]; users 읽기는 인증이 공개가 아닌 모든 API 포함)
 - **[DB] api_usage** — 읽는 API 22개 / 쓰는 API 22개
@@ -236,7 +243,7 @@
 - **[DB] speakloop_audio** — 읽는 API 5개 / 쓰는 API 1개
 - **[DB] speakloop_progress** — 읽는 API 1개 / 쓰는 API 1개
 - **[캐시] tts_cache** — 읽는 API 1개 / 쓰는 API 3개
-- **[DB] users** — 읽는 API 104개 / 쓰는 API 3개
+- **[DB] users** — 읽는 API 108개 / 쓰는 API 3개
 - **[DB] voice_concepts** — 읽는 API 0개 / 쓰는 API 0개 (접근하는 API 없음)
 - **[DB] voice_image_sets** — 읽는 API 3개 / 쓰는 API 3개
 - **[DB] voice_images** — 읽는 API 2개 / 쓰는 API 1개

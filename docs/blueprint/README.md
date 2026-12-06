@@ -25,10 +25,10 @@
 | 음성 학습 | public/voice_study.html | 음성 노트(녹음 변환·요약·퀴즈·대화·연결 지도·이미지)와 요약 읽어주기 | 작성 |
 | 개념 지도 | public/concept_map.html | 개념 지도·복습·서술 답변(/api/cmap…) | 작성 |
 | Speak Loop | public/speakloop.html | 영어 말하기 연습(저장 음성, 이디엄 포함; /api/speakloop…) | 작성 |
-| 문학 나침반 | public/literature_compass.html | 정적 콘텐츠(literature_db.json) 읽기 | 작성 |
-| 한입 독서 | public/digest_reading.html | 정적 콘텐츠(digest_db.json) 읽기 | 작성 |
-| 과학 | public/science_reading.html | 정적 콘텐츠(science_db.json) 읽기 | 작성 |
-| 작가 노트 | public/artist_notes.html | 정적 콘텐츠(artist_notes_db.json) 읽기 | 작성 |
+| 문학 나침반 | public/literature_compass.html | 콘텐츠(literature_db, API 경유) 읽기 | 작성 |
+| 한입 독서 | public/digest_reading.html | 콘텐츠(digest_db, API 경유) 읽기 | 작성 |
+| 과학 | public/science_reading.html | 콘텐츠(science_db, API 경유) 읽기 | 작성 |
+| 작가 노트 | public/artist_notes.html | 콘텐츠(artist_notes_db, API 경유) 읽기 | 작성 |
 | 관리자 | public/admin.html | 사용자·권한·사용량, Speak Loop 음성, 단어 뜻 변환, 발음 캐시 지우기 | 작성 |
 - 단어장·팟캐스트·IT 용어는 별도 파일이 아니라 사전 화면(english_dictionary.html) 안의 기능이다. 대결은 스펠링 런 안의 기능, 이디엄은 Speak Loop 안의 기능이다.
 - 이 표의 "도면" 열은 손으로 관리한다. 정확한 미작성 목록은 아래 생성 구간이 보여 준다.
@@ -87,6 +87,10 @@
 - **GET /api/cmap/topics** — 개념 지도
 - **GET /api/cmap/topics/:id/concepts** — 개념 지도
 - **GET /api/cmap/topics/:rootId/map** — 개념 지도
+- **GET /api/content/artist_notes_db** — 작가 노트
+- **GET /api/content/digest_db** — 한입 독서
+- **GET /api/content/literature_db** — 문학 나침반
+- **GET /api/content/science_db** — 과학
 - **GET /api/jgrammar/saved** — 문장 학습
 - **GET /api/me** — Speak Loop, 개념 지도, 과학, 관리자, 문장 학습, 문학 나침반, 사전, 스펠링 런, 음성 학습, 작가 노트, 한입 독서, 홈
 - **GET /api/review-due** — 사전
@@ -246,7 +250,7 @@
 ### 미작성 화면 (0개)
 (없음)
 
-화면 파일의 마지막 확인 커밋: 23d581c, 49287a8, 6ca38d2, 8753b0a, 9319dc0
+화면 파일의 마지막 확인 커밋: 23d581c, 49287a8, 6ca38d2, 7129663, 8753b0a, 9319dc0
 <!-- gen:end -->
 
 ## 작업 블록 규칙
