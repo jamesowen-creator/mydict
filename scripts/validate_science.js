@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * validate_science.js — public/science_db.json 구조/길이/참조 검증 (작업153)
+ * validate_science.js — data/content/science_db.json 구조/길이/참조 검증 (작업153)
  *
  * science_db.json은 digest_db.json과 달리 저작물(문학 작품)이 아니라 확립된 과학
  * 지식을 다루므로 authors/rights 관련 규칙은 없음. 대신 각 concept이 출처
@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SCI_PATH = process.argv.slice(2).find(a => !a.startsWith('--')) ||
-  path.join(__dirname, '..', 'public', 'science_db.json');
+  path.join(__dirname, '..', 'data', 'content', 'science_db.json');
 
 // 분야별 기대 개수(작업168: 물리/화학/생물/지구과학 각 8개, 총 32개로 확장)
 const EXPECTED_FIELD_COUNTS = { '물리': 8, '화학': 8, '생물': 8, '지구과학': 8 };

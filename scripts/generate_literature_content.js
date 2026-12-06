@@ -12,8 +12,8 @@ const client   = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const MODEL    = 'claude-haiku-4-5-20251001';
 const DELAY_MS = 500; // ms between API calls
 
-const LIT_PATH = path.join(__dirname, '..', 'public', 'literature_db.json');
-const DIG_PATH = path.join(__dirname, '..', 'public', 'digest_db.json');
+const LIT_PATH = path.join(__dirname, '..', 'data', 'content', 'literature_db.json');
+const DIG_PATH = path.join(__dirname, '..', 'data', 'content', 'digest_db.json');
 
 // ── Work definitions ──────────────────────────────────────────────────────────
 const WORKS = [

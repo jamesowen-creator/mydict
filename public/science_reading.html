@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<script src="/js/common/authGate.js?v=121"></script>
+<script src="/js/common/authGate.js?v=122"></script>
 <title>과학 - METIS</title>
 <link rel="icon" type="image/png" href="/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1206,7 +1206,12 @@ async function loadDB() {
     return;
   }
   try {
-    const res = await fetch('science_db.json');
+    // 작업B-008: 콘텐츠는 로그인·권한 뒤 API 로만 받는다(토큰은 /api/me 호출과 같은 localStorage mydict_token)
+    let token = null;
+    try { token = localStorage.getItem('mydict_token'); } catch (e) { /* 저장소 사용 불가 */ }
+    const res = await fetch('/api/content/science_db', { headers: token ? { 'Authorization': 'Bearer ' + token } : {} });
+    if (res.status === 401) throw new Error('로그인이 필요합니다');
+    if (res.status === 403) throw new Error('이용 권한이 없습니다');
     if (!res.ok) throw new Error('네트워크 오류');
     DB = await res.json();
     updateTabQuizState();

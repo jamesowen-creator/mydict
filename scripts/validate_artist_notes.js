@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * validate_artist_notes.js — public/artist_notes_db.json 구조 검증 (작업131)
+ * validate_artist_notes.js — data/content/artist_notes_db.json 구조 검증 (작업131)
  *
  * 규칙
  *   1. 최상위: version, last_updated(YYYY-MM-DD), artists[] 필수, artist id 중복 금지
@@ -32,7 +32,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DB_PATH = process.argv.slice(2).find(a => !a.startsWith('--')) ||
-  path.join(__dirname, '..', 'public', 'artist_notes_db.json');
+  path.join(__dirname, '..', 'data', 'content', 'artist_notes_db.json');
 const FIELDS = ['음악', '미술'];
 const CARD_MAX = 400;
 const FORBIDDEN_KEYS = ['full_text', 'lyrics', 'lyric', 'text_original', 'original_text', 'score', 'alive', 'image', 'images', 'audio'];

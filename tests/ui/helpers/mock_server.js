@@ -95,6 +95,9 @@ async function startMockServer() {
     if (state.adminApi && u.startsWith('/api/admin/gloss/')) return state.adminApi(u, m, body, J);   // 작업417: 단어 뜻 일괄 변환 관리자 화면 시험용(시험이 응답 함수를 꽂는다)
     if (u === '/api/me') return state.authed ? J(200, state.me) : J(401, { error: 'no' });
     if (!state.authed) return J(401, { error: '로그인이 필요합니다.' });
+    if ((mm = u.match(/^\/api\/content\/(literature_db|digest_db|science_db|artist_notes_db)$/)) && m === 'GET') {   // 작업B-008: 콘텐츠 JSON 은 data/content/ 에서 API 로 받는다(실제 routes/content.js 와 같은 원문)
+      res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(fs.readFileSync(path.resolve(__dirname, '..', '..', '..', 'data', 'content', mm[1] + '.json'))); return;
+    }
     if (u === '/api/voice-notes/quiz-summary' && m === 'GET') return J(200, state.voiceQuizSummary);   // 작업224-2
     if (u === '/api/voice-notes/wrong-answers' && m === 'GET') return J(200, state.voiceWrong);
     if (u === '/api/voice-notes' && m === 'GET') return J(200, state.voiceNotes);   // 작업196: 음성 학습 목록 화면 테스트용

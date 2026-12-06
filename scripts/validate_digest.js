@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * validate_digest.js — public/digest_db.json 저작권/전문(full_text) 검증 (작업91)
+ * validate_digest.js — data/content/digest_db.json 저작권/전문(full_text) 검증 (작업91)
  *
  * 규칙
  *   1. 모든 작품의 author는 최상위 authors 맵에 사망 연도(death_year)가 있어야 함
@@ -33,7 +33,7 @@ const path = require('path');
 
 // 경로 인자를 주면 그 파일을 검사 (규칙 테스트용 사본 등), 없으면 실제 데이터
 const DIG_PATH = process.argv.slice(2).find(a => !a.startsWith('--')) ||
-  path.join(__dirname, '..', 'public', 'digest_db.json');
+  path.join(__dirname, '..', 'data', 'content', 'digest_db.json');
 // 이 연도 이하에 사망한 작가의 저작물은 퍼블릭도메인 (위 규칙 2 참고)
 const PD_LAST_DEATH_YEAR = 1962;
 
